@@ -3,8 +3,14 @@ import { cookies } from 'next/headers';
 import Alert from '@mui/material/Alert';
 import { CurrencySummary, Transaction } from '@/components/transactions/consts';
 import TransactionList from '@/components/transactions/TransactionList';
+import { parseListFilters } from '@/components/transactions/listFilters';
 
-export default async function TransactionsPage() {
+export default async function TransactionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const initialFilters = parseListFilters(await searchParams);
   const cookie = await cookies();
 
   const jwt = cookie.get('token')?.value; // retrieve JWT from HttpOnly cookie
@@ -46,8 +52,9 @@ export default async function TransactionsPage() {
   }
 
   return (
-    <>
-      <TransactionList transactionList={transactionList} />;
-    </>
+    <TransactionList
+      transactionList={transactionList}
+      initialFilters={initialFilters}
+    />
   );
 }

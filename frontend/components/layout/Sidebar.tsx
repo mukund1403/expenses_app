@@ -20,7 +20,7 @@ export default function Sidebar(): JSX.Element {
 
   const handleLogout = async () => {
     await fetch('/api/logout', { method: 'POST' });
-    router.replace('/login');
+    router.replace('/');
   };
 
   return (

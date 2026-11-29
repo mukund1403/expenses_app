@@ -19,7 +19,7 @@ export default function AuthCard({ code }: { code: string }) {
 
     exchangeCode(code)
       .then(({ isUserNew }: { isUserNew: boolean }) => {
-        router.push(isUserNew ? '/settings/get_started' : 'home');
+        router.push(isUserNew ? '/settings/get_started' : '/home');
       })
       .catch((err: unknown) => {
         console.error(err);

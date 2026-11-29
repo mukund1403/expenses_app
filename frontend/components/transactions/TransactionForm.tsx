@@ -48,12 +48,18 @@ import deleteTransactionAction from '@/app/(sidebar)/transactions/edit/deleteTra
 import { useNotification } from '@/providers/NotificationProvider';
 
 type TransactionFormProps =
-  | { type: 'create'; initialTransaction: null }
-  | { type: 'edit'; initialTransaction: Transaction };
+  | { type: 'create'; initialTransaction: null; returnTo?: string }
+  | {
+      type: 'edit';
+      initialTransaction: Transaction;
+      // Filtered list to go back to after saving or deleting
+      returnTo?: string;
+    };
 
 export default function TransactionForm({
   initialTransaction: initTx, // shorthand for readability
   type,
+  returnTo = '/transactions',
 }: TransactionFormProps) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -154,7 +160,7 @@ export default function TransactionForm({
     deleteTransactionAction(transaction.transaction_id)
       .then(() => {
         showSnackbar('Transaction Deleted Successfully.', 'success');
-        router.back();
+        router.replace(returnTo);
       })
       .catch((err: unknown) => {
         const message =
@@ -194,7 +200,7 @@ export default function TransactionForm({
       putTransactionAction(transaction, initTx)
         .then(() => {
           showSnackbar('Transaction Updated Successfully.', 'success');
-          router.back();
+          router.replace(returnTo);
         })
         .catch((err: unknown) => {
           const message =

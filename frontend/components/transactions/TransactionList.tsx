@@ -54,6 +54,11 @@ import TransactionRowActions from '@/components/transactions/TransactionRowActio
 import TransactionSummaryCards from '@/components/transactions/TransactionSummaryCards';
 import deleteTransactionAction from '@/app/(sidebar)/transactions/edit/deleteTransactionAction';
 import { useNotification } from '@/providers/NotificationProvider';
+import {
+  buildEditHref,
+  buildListHref,
+  ListFilters,
+} from '@/components/transactions/listFilters';
 
 function getMostUsedCurrency(transactions: Transaction[]): string {
   const counts: Record<string, number> = {};
@@ -78,10 +83,12 @@ function TransactionIcon({
 function SwipeableRow({
   transaction,
   isLast,
+  editHref,
   onDeleteConfirm,
 }: {
   transaction: Transaction;
   isLast: boolean;
+  editHref: string;
   onDeleteConfirm: (id: string) => void;
 }) {
   const router = useRouter();
@@ -144,7 +151,7 @@ function SwipeableRow({
       setOffset(0);
       return;
     }
-    router.push(`/transactions/edit?transaction_id=${transaction_id}`);
+    router.push(editHref);
   };
 
   return (
@@ -233,23 +240,53 @@ function SwipeableRow({
 
 export default function TransactionList({
   transactionList = [],
+  initialFilters,
 }: {
   transactionList: Transaction[];
+  initialFilters?: ListFilters;
 }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const router = useRouter();
   const { showSnackbar } = useNotification();
 
+  // Filters start from the URL (see listFilters.ts); no month in the URL
+  // means the current month.
   const now = new Date();
+  const initialMonth = initialFilters?.month ?? null;
   const [selectedYear, setSelectedYear] = useState<number | null>(
-    now.getFullYear(),
+    initialMonth === 'all' ? null : (initialMonth?.year ?? now.getFullYear()),
   );
   const [selectedMonth, setSelectedMonth] = useState<number | null>(
-    now.getMonth(),
+    initialMonth === 'all' ? null : (initialMonth?.month ?? now.getMonth()),
   );
-  const [filterCategory, setFilterCategory] = useState<string>('all');
-  const [filterAccount, setFilterAccount] = useState<string>('all');
+  const [filterCategory, setFilterCategory] = useState<string>(() => {
+    const c = initialFilters?.category ?? 'all';
+    return c in transactionCategoryExpenseMap ||
+      c in transactionCategoryIncomeMap
+      ? c
+      : 'all';
+  });
+  const [filterAccount, setFilterAccount] = useState<string>(() => {
+    const a = initialFilters?.account ?? 'all';
+    return transactionList.some((t) => t.account === a) ? a : 'all';
+  });
+
+  // Keep the URL in sync with the filters so they survive navigating to a
+  // transaction and back. replaceState updates the address bar without a
+  // server round trip or a new history entry.
+  const listHref = buildListHref(
+    selectedYear,
+    selectedMonth,
+    filterCategory,
+    filterAccount,
+  );
+  useEffect(() => {
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (current !== listHref) {
+      window.history.replaceState(null, '', listHref);
+    }
+  }, [listHref]);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [rates, setRates] = useState<Record<string, number> | null>(null);
   const [isConverting, setIsConverting] = useState(false);
@@ -548,6 +585,7 @@ export default function TransactionList({
                 key={transaction.transaction_id}
                 transaction={transaction}
                 isLast={index === filtered.length - 1}
+                editHref={buildEditHref(transaction.transaction_id, listHref)}
                 onDeleteConfirm={(id) => setDeleteTargetId(id)}
               />
             ))
@@ -677,6 +715,7 @@ export default function TransactionList({
                       <TableCell align='right'>
                         <TransactionRowActions
                           transaction_id={transaction_id}
+                          editHref={buildEditHref(transaction_id, listHref)}
                         />
                       </TableCell>
                     </TableRow>
