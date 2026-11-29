@@ -2,13 +2,10 @@
 
 import { Button, Container, Typography, Box } from '@mui/material';
 import GoogleIcon from '@mui/icons-material/Google';
+import startGoogleLogin from '@/app/auth/startGoogleLogin';
 
 export default function LoginPage() {
   // TODO: Implement error query params
-
-  const handleGoogleLogin = () => {
-    window.location.href = `${process.env.NEXT_PUBLIC_GOLANG_URL}/auth/oauth`;
-  };
 
   return (
     <Container
@@ -46,7 +43,7 @@ export default function LoginPage() {
             backgroundColor: '#357ae8',
           },
         }}
-        onClick={handleGoogleLogin}
+        onClick={startGoogleLogin}
       >
         Sign in with Google
       </Button>

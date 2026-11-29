@@ -2,9 +2,15 @@ import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import Alert from '@mui/material/Alert';
 import { Transaction } from '@/components/transactions/consts';
-import AnalyticsDashboard from '@/components/analytics/AnalyticsDashboard';
+import AnalyticsTabs from '@/components/analytics/AnalyticsTabs';
 
-export default async function AnalyticsPage() {
+export default async function AnalyticsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const initialTab =
+    (await searchParams).tab === 'monthly' ? 'monthly' : 'overview';
   const cookie = await cookies();
   const jwt = cookie.get('token')?.value;
 
@@ -43,5 +49,7 @@ export default async function AnalyticsPage() {
     return <Alert severity='error'>Failed to fetch transaction data.</Alert>;
   }
 
-  return <AnalyticsDashboard transactionList={transactionList} />;
+  return (
+    <AnalyticsTabs transactionList={transactionList} initialTab={initialTab} />
+  );
 }

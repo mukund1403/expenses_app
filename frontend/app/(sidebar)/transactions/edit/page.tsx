@@ -3,13 +3,17 @@ import { cookies } from 'next/headers';
 import { Transaction } from '@/components/transactions/consts';
 import { redirect } from 'next/navigation';
 import TransactionForm from '@/components/transactions/TransactionForm';
+import { sanitizeReturnTo } from '@/components/transactions/listFilters';
 
 export default async function TransactionsEditPage({
   searchParams,
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const transaction_id = (await searchParams).transaction_id;
+  const params = await searchParams;
+  const transaction_id = params.transaction_id;
+  // The filtered list the user came from, e.g. /transactions?month=2026-10&category=others
+  const returnTo = sanitizeReturnTo(params.returnTo);
   if (!transaction_id || Array.isArray(transaction_id)) {
     return <Alert severity='error'>Transaction not found.</Alert>;
   }
@@ -54,5 +58,11 @@ export default async function TransactionsEditPage({
     return <Alert severity='error'>Transaction not found.</Alert>;
   }
 
-  return <TransactionForm type='edit' initialTransaction={transaction} />;
+  return (
+    <TransactionForm
+      type='edit'
+      initialTransaction={transaction}
+      returnTo={returnTo}
+    />
+  );
 }

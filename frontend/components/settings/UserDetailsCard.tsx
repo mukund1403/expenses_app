@@ -14,7 +14,7 @@ export default function UserDetailsCard({ name, registeredEmail }: Props) {
 
   const handleLogout = async () => {
     await fetch('/api/logout', { method: 'POST' });
-    router.replace('/login');
+    router.replace('/');
   };
 
   return (

@@ -14,6 +14,7 @@ import FeatureHighlights from '@/components/landing/FeatureHighlights';
 import SplitwiseCallout from '@/components/landing/SplittingAppCallout';
 import FinalCTA from '@/components/landing/FinalCTA';
 import Footer from '@/components/landing/Footer';
+import startGoogleLogin from '@/app/auth/startGoogleLogin';
 
 /* ---------- Hero copy: edit here ---------- */
 
@@ -248,10 +249,6 @@ function ProductPreview() {
 /* ---------- Page ---------- */
 
 export default function LandingPage() {
-  // TODO: paste the body of handleGoogleLogin from your existing sign-in component here
-  // (or import it from a shared module if it already lives in one).
-  const handleGoogleLogin = async () => {};
-
   const scrollToHowItWorks = () => {
     document
       .getElementById('how-it-works')
@@ -382,7 +379,7 @@ export default function LandingPage() {
                     backgroundColor: '#357ae8',
                   },
                 }}
-                onClick={handleGoogleLogin}
+                onClick={startGoogleLogin}
               >
                 Sign in with Google
               </Button>

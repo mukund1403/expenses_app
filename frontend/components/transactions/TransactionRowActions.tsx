@@ -17,8 +17,10 @@ import { useNotification } from '@/providers/NotificationProvider';
 
 export default function TransactionRowActions({
   transaction_id,
+  editHref,
 }: {
   transaction_id: string;
+  editHref: string;
 }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const router = useRouter();
@@ -40,10 +42,7 @@ export default function TransactionRowActions({
 
   return (
     <>
-      <IconButton
-        href={`/transactions/edit?transaction_id=${transaction_id}`}
-        size='small'
-      >
+      <IconButton href={editHref} size='small'>
         <EditRounded />
       </IconButton>
       <IconButton
